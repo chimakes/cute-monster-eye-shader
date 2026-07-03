@@ -20,18 +20,18 @@ void main()
     
     // base color
     float d = length(vPosition.xy);
-    float dBase = d; // for making vignette effect static
+    float dBase = d;
     float baseEye = smoothstep(0.082, 0.095, d);
     vec3 color = mix(uBaseColor, eyeColor, baseEye);
 
     // animation
-    float ss = 0.5 + 0.5 * sin(4.0 * uTime); // -1 to 1
-    float animation = 1.0 + 0.1 * ss * clamp(1.0 - d, 0.0, 1.0); // so final range 1.0 to 1.1
+    float ss = 0.5 + 0.5 * sin(4.0 * uTime);
+    float animation = 1.0 + 0.1 * ss * clamp(1.0 - d, 0.0, 1.0);
     d *= animation;
 
     // add fbm noise to the base color
     vec3 p = normalize(vPosition);
-    float u = atan(p.z, p.x) / (2.0 * PI) + 0.5; // spherical coordinate → 2D UV unwrap. (this is like doing uv-unwrapping on the sphere)
+    float u = atan(p.z, p.x) / (2.0 * PI) + 0.5;
     float v = asin(p.y) / PI + 0.5;
     float fbmNoise = fbm(uNoiseFrequency * vec2(u, v));
     color = mix(color, uNoiseColor, fbmNoise * uNoiseStrength);
@@ -44,23 +44,14 @@ void main()
     float blackLines = fbm(vec2(d, 100.0 * angle)) - baseEye;
     blackLines = smoothstep(0.5, 1.0, blackLines);
     color = mix(color, uLineColor, blackLines * uLineFactor);
-    // color *= 1.0 - blackLines; // just black
-    
 
     // // vignette
-    float vignetteCircle = smoothstep(0.065, 0.09, dBase)- baseEye; // if I use d, it's a little too much, so I used dBase for static effect here
+    float vignetteCircle = smoothstep(0.065, 0.09, dBase)- baseEye;
     color *= 1.0 - vignetteCircle;
-
-    // // blur the edge??
-    // float vignetteCircle = baseEye - smoothstep(0.07, 0.09, d);
-    // color = mix(color, pupilColor, vignetteCircle);
 
     // pupil
     float pupil = smoothstep(0.05, 0.055, d);
-    // color *= 1.0 - mix(color, pupilColor, pupil); // not black, darker blue
     color *= pupil; // black
 
-
     csm_DiffuseColor = vec4(color, 1.0);
-    // csm_DiffuseColor = vec4(vec3(pupil), 1.0);
 }

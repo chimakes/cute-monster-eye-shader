@@ -34,10 +34,6 @@ export default function Eye({position})
 
         if(enableLook)
         {
-            // eye.current.rotation.y = mouse.x * 0.1
-            // eye.current.rotation.x = -mouse.y * 0.1
-
-            // smoother
             eye.current.rotation.y += (mouse.x * 0.2 - eye.current.rotation.y) * 0.1
             eye.current.rotation.x += (-mouse.y * 0.2 - eye.current.rotation.x) * 0.1
         }
